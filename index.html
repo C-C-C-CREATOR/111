@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>解压锁·灵感重启60秒 | 宝矿力水特</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #0a0f1a;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            height: 100dvh;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #0d1525 0%, #1a2340 100%);
+        }
+
+        /* 混沌背景画布 */
+        #chaosCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        /* 星空/灵感粒子层 */
+        #inspirationCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease;
+        }
+
+        #inspirationCanvas.active {
+            opacity: 1;
+        }
+
+        /* 内容层 */
+        .content-layer {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 24px 30px;
+        }
+
+        /* 顶部品牌标识 */
+        .brand-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .brand-logo {
+            background: #0077b6;
+            color: #fff;
+            font-weight: 900;
+            font-size: 20px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 20px rgba(0, 119, 182, 0.4);
+        }
+
+        .brand-tag {
+            color: #90caf9;
+            font-size: 12px;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        /* 标题区 */
+        .title-section {
+            text-align: center;
+            margin-bottom: 10px;
+            transition: all 0.6s ease;
+        }
+
+        .main-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #e8edf5;
+            letter-spacing: 2px;
+            line-height: 1.3;
+        }
+
+        .main-title .highlight {
+            color: #00b4d8;
+            position: relative;
+        }
+
+        .sub-title {
+            font-size: 13px;
+            color: #7b8ca8;
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+
+        /* 状态提示 */
+        .status-text {
+            text-align: center;
+            color: #5a7a9a;
+            font-size: 14px;
+            margin-bottom: 15px;
+            min-height: 22px;
+            letter-spacing: 1px;
+            transition: color 0.5s;
+        }
+
+        .status-text.glowing {
+            color: #90e0ef;
+            animation: pulse-glow 1.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 瓶身按压区 */
+        .bottle-zone {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .bottle-wrapper {
+            position: relative;
+            width: 140px;
+            height: 280px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .bottle-wrapper:active {
+            transform: scale(0.95);
+        }
+
+        .bottle-body {
+            width: 140px;
+            height: 260px;
+            background: linear-gradient(180deg,
+                    #e8f4f8 0%, #d4eaf7 15%, #ffffff 30%, #d4eaf7 85%, #b8d8e8 100%);
+            border-radius: 20px 20px 16px 16px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                0 8px 32px rgba(0, 150, 200, 0.25),
+                inset 0 2px 0 rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+        }
+
+        /* 水位填充 */
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg,
+                    rgba(0, 180, 216, 0.15) 0%,
+                    rgba(0, 150, 200, 0.35) 40%,
+                    rgba(0, 119, 182, 0.55) 100%);
+            transition: height 0.15s ease-out;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .water-surface {
+            position: absolute;
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            filter: blur(2px);
+            transition: top 0.15s ease-out;
+        }
+
+        .bottle-label {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: #0077b6;
+            font-weight: 900;
+            font-size: 16px;
+            letter-spacing: 2px;
+            line-height: 1.4;
+            pointer-events: none;
+        }
+
+        .bottle-label .brand-name {
+            font-size: 20px;
+            font-weight: 900;
+            color: #005f8c;
+            display: block;
+        }
+
+        .bottle-label .elec-text {
+            font-size: 10px;
+            color: #0077b6;
+            opacity: 0.7;
+            letter-spacing: 3px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .bottle-label .ml-badge {
+            display: inline-block;
+            background: #0077b6;
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .bottle-cap {
+            width: 50px;
+            height: 20px;
+            background: linear-gradient(180deg, #005f8c, #003d5c);
+            border-radius: 8px 8px 0 0;
+            margin: 0 auto 0;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 按压提示涟漪 */
+        .ripple {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 180, 216, 0.5);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            animation: ripple-expand 2s infinite ease-out;
+            pointer-events: none;
+        }
+
+        .ripple:nth-child(2) {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes ripple-expand {
+            0% {
+                transform: translate(-50%, -50%) scale(0.7);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        /* 进度指示 */
+        .progress-ring {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2a3a5a;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.filled {
+            background: #00b4d8;
+            box-shadow: 0 0 12px rgba(0, 180, 216, 0.7);
+        }
+
+        .progress-text {
+            color: #5a7a9a;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* 解锁弹窗 */
+        .unlock-modal {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            background: rgba(20, 30, 50, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px 28px 0 0;
+            padding: 30px 24px 40px;
+            z-index: 10;
+            transition: bottom 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+            border-top: 2px solid rgba(0, 180, 216, 0.3);
+        }
+
+        .unlock-modal.show {
+            bottom: 0;
+        }
+
+        .unlock-icon {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 12px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .unlock-symbol {
+            font-size: 36px;
+            font-weight: 900;
+            color: #00e5ff;
+            text-align: center;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+
+        .unlock-quote {
+            text-align: center;
+            color: #b8d8e8;
+            font-size: 15px;
+            line-height: 1.6;
+            padding: 0 20px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .unlock-badge {
+            display: block;
+            width: fit-content;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            color: #fff;
+            box-shadow: 0 6px 24px rgba(0, 150, 200, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+            box-shadow: 0 3px 12px rgba(0, 150, 200, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(0, 180, 216, 0.5);
+            color: #00b4d8;
+        }
+
+        .btn-outline:active {
+            background: rgba(0, 180, 216, 0.1);
+            transform: scale(0.95);
+        }
+
+        /* 海报预览 */
+        .poster-preview {
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto 15px;
+            background: linear-gradient(160deg, #0d1b30, #142840);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(0, 180, 216, 0.25);
+            text-align: center;
+        }
+
+        .poster-preview .poster-symbol {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+        .poster-preview .poster-text {
+            color: #e8edf5;
+            font-size: 14px;
+            letter-spacing: 1px;
+            line-height: 1.5;
+        }
+        .poster-preview .poster-brand {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #00b4d8;
+            letter-spacing: 2px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 360px) {
+            .main-title {
+                font-size: 24px;
+            }
+            .bottle-body {
+                width: 120px;
+                height: 220px;
+            }
+            .bottle-wrapper {
+                width: 120px;
+                height: 240px;
+            }
+            .bottle-cap {
+                width: 42px;
+                height: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        <!-- 混沌画布 -->
+        <canvas id="chaosCanvas"></canvas>
+        <!-- 灵感粒子画布 -->
+        <canvas id="inspirationCanvas"></canvas>
+
+        <!-- 内容层 -->
+        <div class="content-layer">
+            <!-- 品牌头 -->
+            <div class="brand-header">
+                <span class="brand-logo">宝矿力水特</span>
+                <span class="brand-tag">POCARI SWEAT</span>
+            </div>
+
+            <!-- 标题 -->
+            <div class="title-section" id="titleSection">
+                <h1 class="main-title">
+                    <span class="highlight">“解”</span>压锁<br>灵感重启<span class="highlight">60</span>秒
+                </h1>
+                <p class="sub-title">按住瓶身 · 注入补给 · 解锁灵感</p>
+            </div>
+
+            <!-- 状态提示 -->
+            <div class="status-text" id="statusText">脑子卡壳了？按下去试试 ↓</div>
+
+            <!-- 瓶身区 -->
+            <div class="bottle-zone">
+                <div class="bottle-wrapper" id="bottleWrapper">
+                    <div class="ripple"></div>
+                    <div class="ripple"></div>
+                    <div class="bottle-cap"></div>
+                    <div class="bottle-body" id="bottleBody">
+                        <div class="water-fill" id="waterFill" style="height: 100%;"></div>
+                        <div class="water-surface" id="waterSurface" style="top: 0%;"></div>
+                        <div class="bottle-label">
+                            <span class="brand-name">宝矿力水特</span>
+                            <span class="elec-text">电解质饮料</span>
+                            <span class="ml-badge">500ml 焕新</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 进度指示 -->
+            <div class="progress-ring" id="progressRing">
+                <div class="progress-dot" id="dot1"></div>
+                <div class="progress-dot" id="dot2"></div>
+                <div class="progress-dot" id="dot3"></div>
+                <div class="progress-dot" id="dot4"></div>
+                <div class="progress-dot" id="dot5"></div>
+                <span class="progress-text">补给进度</span>
+            </div>
+        </div>
+
+        <!-- 解锁弹窗 -->
+        <div class="unlock-modal" id="unlockModal">
+            <div class="unlock-icon">⚡️</div>
+            <div class="unlock-symbol" id="unlockSymbol">🎵</div>
+            <div class="unlock-quote" id="unlockQuote">“每一个卡住的瞬间，都是灵感在蓄力。”</div>
+            <span class="unlock-badge" id="unlockBadge">灵感补给券 · 已解锁</span>
+
+            <!-- 海报预览 -->
+            <div class="poster-preview" id="posterPreview">
+                <div class="poster-symbol" id="posterSymbol">🎵</div>
+                <div class="poster-text" id="posterText">我的灵感密码</div>
+                <div class="poster-brand">宝矿力水特 · 见证每一刻努力</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btnShare">📸 保存海报分享</button>
+                <button class="btn btn-outline" id="btnRetry">🔄 再来一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+                // ============ DOM元素 ============
+                const chaosCanvas = document.getElementById('chaosCanvas');
+                const inspirationCanvas = document.getElementById('inspirationCanvas');
+                const chaosCtx = chaosCanvas.getContext('2d');
+                const inspCtx = inspirationCanvas.getContext('2d');
+                const bottleWrapper = document.getElementById('bottleWrapper');
+                const bottleBody = document.getElementById('bottleBody');
+                const waterFill = document.getElementById('waterFill');
+                const waterSurface = document.getElementById('waterSurface');
+                const statusText = document.getElementById('statusText');
+                const titleSection = document.getElementById('titleSection');
+                const unlockModal = document.getElementById('unlockModal');
+                const unlockSymbol = document.getElementById('unlockSymbol');
+                const unlockQuote = document.getElementById('unlockQuote');
+                const unlockBadge = document.getElementById('unlockBadge');
+                const posterSymbol = document.getElementById('posterSymbol');
+                const posterText = document.getElementById('posterText');
+                const dots = [
+                    document.getElementById('dot1'),
+                    document.getElementById('dot2'),
+                    document.getElementById('dot3'),
+                    document.getElementById('dot4'),
+                    document.getElementById('dot5'),
+                ];
+                const btnShare = document.getElementById('btnShare');
+                const btnRetry = document.getElementById('btnRetry');
+
+                // ============ 画布尺寸 ============
+                function resizeCanvases() {
+                    const container = document.querySelector('.container');
+                    const w = container.clientWidth;
+                    const h = container.clientHeight;
+                    chaosCanvas.width = w;
+                    chaosCanvas.height = h;
+                    inspirationCanvas.width = w;
+                    inspirationCanvas.height = h;
+                }
+                resizeCanvases();
+                window.addEventListener('resize', () => {
+                    resizeCanvases();
+                    initChaosLines();
+                });
+
+                // ============ 混沌线条系统 ============
+                let chaosLines = [];
+                const LINE_COUNT = 45;
+
+                function initChaosLines() {
+                    chaosLines = [];
+                    const w = chaosCanvas.width;
+                    const h = chaosCanvas.height;
+                    for (let i = 0; i < LINE_COUNT; i++) {
+                        chaosLines.push({
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * 1.8,
+                            vy: (Math.random() - 0.5) * 1.8,
+                            len: 30 + Math.random() * 80,
+                            angle: Math.random() * Math.PI * 2,
+                            rotationSpeed: (Math.random() - 0.5) * 0.04,
+                            color: `rgba(100,140,180,${0.15 + Math.random() * 0.25})`,
+                            thickness: 0.5 + Math.random() * 1.5,
+                        });
+                    }
+                }
+                initChaosLines();
+
+                function drawChaos(progress) {
+                    const ctx = chaosCtx;
+                    const w = chaosCanvas.width;
+                    const h = chaosCanvas.height;
+                    ctx.clearRect(0, 0, w, h);
+
+                    // 背景微光
+                    const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.7);
+                    bgGrad.addColorStop(0, 'rgba(20,40,70,0.3)');
+                    bgGrad.addColorStop(1, 'rgba(8,15,26,0)');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // 混沌线条
+                    chaosLines.forEach(line => {
+                        ctx.save();
+                        ctx.translate(line.x, line.y);
+                        ctx.rotate(line.angle);
+
+                        // 随着progress增大，线条变得更加有序（颜色从暗到亮，透明度降低）
+                        const alpha = 0.35 - progress * 0.3;
+                        ctx.strokeStyle = `rgba(120,160,200,${Math.max(0.05, alpha)})`;
+                        ctx.lineWidth = line.thickness * (1 - progress * 0.5);
+                        ctx.beginPath();
+                        ctx.moveTo(-line.len / 2, 0);
+                        ctx.lineTo(line.len / 2, 0);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // 更新位置
+                        line.x += line.vx;
+                        line.y += line.vy;
+                        line.angle += line.rotationSpeed;
+
+                        // 边界回弹
+                        if (line.x < -20) line.x = w + 20;
+                        if (line.x > w + 20) line.x = -20;
+                        if (line.y < -20) line.y = h + 20;
+                        if (line.y > h + 20) line.y = -20;
+                    });
+
+                    // 若progress接近1，额外叠加清晰光点
+                    if (progress > 0.6) {
+                        for (let i = 0; i < 15; i++) {
+                            const x = w / 2 + Math.cos(i * 0.7 + progress * 10) * (80 + progress * 120);
+                            const y = h / 2 + Math.sin(i * 0.7 + progress * 10) * (80 + progress * 120);
+                            const glow = ctx.createRadialGradient(x, y, 0, x, y, 12 + progress * 20);
+                            glow.addColorStop(0, `rgba(0,200,255,${0.3 * progress})`);
+                            glow.addColorStop(1, 'rgba(0,200,255,0)');
+                            ctx.fillStyle = glow;
+                            ctx.beginPath();
+                            ctx.arc(x, y, 12 + progress * 20, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+
+                    // 减少混沌canvas在progress高时的视觉重量
+                    chaosCanvas.style.opacity = 1 - progress * 0.6;
+                }
+
+                // ============ 灵感粒子系统 ============
+                let inspParticles = [];
+                const PARTICLE_COUNT = 50;
+
+                function initInspParticles() {
+                    inspParticles = [];
+                    const w = inspirationCanvas.width;
+                    const h = inspirationCanvas.height;
+                    for (let i = 0; i < PARTICLE_COUNT; i++) {
+                        inspParticles.push({
+                            x: w / 2 + (Math.random() - 0.5) * 20,
+                            y: h / 2 + (Math.random() - 0.5) * 20,
+                            targetX: w / 2 + Math.cos(i / PARTICLE_COUNT * Math.PI * 2) * (100 + Math.random() *
+                                160),
+                            targetY: h / 2 + Math.sin(i / PARTICLE_COUNT * Math.PI * 2) * (100 + Math.random() *
+                                160),
+                            size: 1 + Math.random() * 3,
+                            color: ['#00e5ff', '#90e0ef', '#caf0f8', '#00b4d8', '#ffffff'][Math.floor(Math.random() *
+                                5)],
+                            speed: 0.005 + Math.random() * 0.02,
+                            progress: 0,
+                        });
+                    }
+                }
+                initInspParticles();
+
+                function drawInspiration(activation) {
+                    const ctx = inspCtx;
+                    const w = inspirationCanvas.width;
+                    const h = inspirationCanvas.height;
+                    ctx.clearRect(0, 0, w, h);
+
+                    if (activation <= 0) return;
+
+                    inspParticles.forEach(p => {
+                        // 插值移动
+                        p.progress = Math.min(1, p.progress + p.speed);
+                        const ease = 1 - Math.pow(1 - p.progress, 3);
+                        const currentX = p.x + (p.targetX - p.x) * ease * activation;
+                        const currentY = p.y + (p.targetY - p.y) * ease * activation;
+
+                        const glow = ctx.createRadialGradient(currentX, currentY, 0, currentX, currentY, p.size *
+                            4);
+                        glow.addColorStop(0, p.color);
+                        glow.addColorStop(0.5, p.color.replace(')', ',0.4)').replace('rgb',
+                            'rgba'));
+                        glow.addColorStop(1, 'rgba(0,0,0,0)');
+                        ctx.fillStyle = glow;
+                        ctx.beginPath();
+                        ctx.arc(currentX, currentY, p.size * 4, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // 连线
+                        inspParticles.forEach(other => {
+                            if (other === p) return;
+                            const otherX = other.x + (other.targetX - other.x) * Math.min(1, other.progress) *
+                                activation;
+                            const otherY = other.y + (other.targetY - other.y) * Math.min(1, other.progress) *
+                                activation;
+                            const dist = Math.hypot(currentX - otherX, currentY - otherY);
+                            if (dist < 80) {
+                                ctx.strokeStyle =
+                                    `rgba(0,200,240,${0.15 * activation * (1 - dist / 80)})`;
+                                ctx.lineWidth = 0.5;
+                                ctx.beginPath();
+                                ctx.moveTo(currentX, currentY);
+                                ctx.lineTo(otherX, otherY);
+                                ctx.stroke();
+                            }
+                        });
+                    });
+                }
+
+                // ============ 交互状态 ============
+                let isPressed = false;
+                let fillLevel = 100; // 水位百分比，100=满，0=空
+                let progressValue = 0; // 0 到 1
+                const DRAIN_SPEED = 0.45; // 每帧水位下降速度（百分比）
+                const MAX_PRESS_TIME = 65; // 约1秒按满（60fps约1.08秒）
+                let pressFrameCount = 0;
+                let isUnlocked = false;
+                let animationId;
+
+                // ============ 灵感内容库 ============
+                const inspirationLibrary = [
+                    { symbol: '🎵', quote: '“旋律在脑中响起，你只是需要一点补给让它流淌出来。”', badge: '音符灵感',
+                    poster: '🎵 旋律捕手' },
+                    { symbol: '📐', quote: '“线条开始有序排列，你的直觉已经找到了答案。”', badge: '几何灵感', poster: '📐 秩序解构者' },
+                    { symbol: '💻', quote: '“那个Bug不过是一个打结的思绪，补水后自然解开。”', badge: '代码灵感',
+                    poster: '💻 Bug终结者' },
+                    { symbol: '🎨', quote: '“色彩从混沌中浮现，画笔知道该往哪里走。”', badge: '色彩灵感', poster: '🎨 色彩觉醒者' },
+                    { symbol: '📝', quote: '“文字一直在你心里，只是喉咙干了它出不来。”', badge: '写作灵感', poster: '📝 文字引路人' },
+                    { symbol: '🔬', quote: '“数据背后的规律，往往在放松那一刻显现。”', badge: '逻辑灵感', poster: '🔬 规律发现者' },
+                    { symbol: '✨', quote: '“每一个卡住的瞬间，都是灵感在蓄力。”', badge: '创意灵感', poster: '✨ 灵感重启者' },
+                    { symbol: '🧠', quote: '“你的大脑从未停止运转，它只是需要电解质。”', badge: '思维灵感', poster: '🧠 脑力全开者' },
+                ];
+
+                let currentInspiration = inspirationLibrary[0];
+
+                function getRandomInspiration() {
+                    return inspirationLibrary[Math.floor(Math.random() * inspirationLibrary.length)];
+                }
+
+                // ============ UI更新 ============
+                function updateWaterUI(level) {
+                    const clampedLevel = Math.max(0, Math.min(100, level));
+                    waterFill.style.height = clampedLevel + '%';
+                    waterSurface.style.top = (100 - clampedLevel) + '%';
+                }
+
+                function updateProgressDots(value) {
+                    const filledCount = Math.floor(value * 5);
+                    dots.forEach((dot, i) => {
+                        if (i < filledCount) {
+                            dot.classList.add('filled');
+                        } else {
+                            dot.classList.remove('filled');
+                        }
+                    });
+                }
+
+                function updateStatusText(value) {
+                    if (value >= 1) {
+                        statusText.textContent = '✨ 灵感已解锁！';
+                        statusText.classList.add('glowing');
+                    } else if (value > 0.6) {
+                        statusText.textContent = '快了！灵感正在重组……';
+                        statusText.classList.add('glowing');
+                    } else if (value > 0.3) {
+                        statusText.textContent = '继续按住，思绪开始清晰……';
+                        statusText.classList.remove('glowing');
+                    } else if (value > 0) {
+                        statusText.textContent = '补给注入中……再坚持一下';
+                        statusText.classList.remove('glowing');
+                    } else {
+                        statusText.textContent = '脑子卡壳了？按住瓶身试试 ↓';
+                        statusText.classList.remove('glowing');
+                    }
+                }
+
+                function showUnlockModal() {
+                    currentInspiration = getRandomInspiration();
+                    unlockSymbol.textContent = currentInspiration.symbol;
+                    unlockQuote.textContent = currentInspiration.quote;
+                    unlockBadge.textContent = '灵感补给券 · ' + currentInspiration.badge;
+                    posterSymbol.textContent = currentInspiration.symbol;
+                    posterText.textContent = currentInspiration.poster;
+                    unlockModal.classList.add('show');
+                }
+
+                function hideUnlockModal() {
+                    unlockModal.classList.remove('show');
+                }
+
+                function resetAll() {
+                    isUnlocked = false;
+                    fillLevel = 100;
+                    progressValue = 0;
+                    pressFrameCount = 0;
+                    updateWaterUI(100);
+                    updateProgressDots(0);
+                    updateStatusText(0);
+                    hideUnlockModal();
+                    chaosCanvas.style.opacity = '1';
+                    inspirationCanvas.classList.remove('active');
+                    initChaosLines();
+                    initInspParticles();
+                    titleSection.style.opacity = '1';
+                    titleSection.style.transform = 'translateY(0)';
+                    bottleWrapper.style.opacity = '1';
+                    bottleWrapper.style.transform = 'scale(1)';
+                }
+
+                // ============ 主循环 ============
+                function gameLoop() {
+                    if (isPressed && !isUnlocked) {
+                        // 水位下降
+                        fillLevel -= DRAIN_SPEED;
+                        if (fillLevel < 0) fillLevel = 0;
+                        updateWaterUI(fillLevel);
+
+                        // 进度上升
+                        pressFrameCount++;
+                        progressValue = Math.min(1, pressFrameCount / MAX_PRESS_TIME);
+                        updateProgressDots(progressValue);
+                        updateStatusText(progressValue);
+
+                        // 触发解锁
+                        if (progressValue >= 1 && !isUnlocked) {
+                            isUnlocked = true;
+                            fillLevel = 0;
+                            updateWaterUI(0);
+                            inspirationCanvas.classList.add('active');
+                            titleSection.style.opacity = '0.6';
+                            titleSection.style.transform = 'translateY(-10px)';
+                            setTimeout(() => {
+                                showUnlockModal();
+                            }, 400);
+                        }
+                    } else if (!isPressed && !isUnlocked) {
+                        // 松开后水位回满，进度归零
+                        if (fillLevel < 100) {
+                            fillLevel += DRAIN_SPEED * 1.2;
+                            if (fillLevel > 100) fillLevel = 100;
+                            updateWaterUI(fillLevel);
+                        }
+                        if (progressValue > 0) {
+                            pressFrameCount = Math.max(0, pressFrameCount - 1.5);
+                            progressValue = Math.min(1, pressFrameCount / MAX_PRESS_TIME);
+                            updateProgressDots(progressValue);
+                            updateStatusText(progressValue);
+                        }
+                    }
+
+                    // 绘制
+                    drawChaos(progressValue);
+                    drawInspiration(isUnlocked ? 1 : progressValue * 0.8);
+
+                    animationId = requestAnimationFrame(gameLoop);
+                }
+
+                // ============ 事件绑定 ============
+                function onPressStart(e) {
+                    if (isUnlocked) return;
+                    e.preventDefault();
+                    isPressed = true;
+                    bottleWrapper.style.transform = 'scale(0.93)';
+                    // 触觉反馈
+                    if (navigator.vibrate) {
+                        navigator.vibrate(10);
+                    }
+                }
+
+                function onPressEnd(e) {
+                    if (isUnlocked) return;
+                    e.preventDefault();
+                    isPressed = false;
+                    bottleWrapper.style.transform = 'scale(1)';
+                }
+
+                // 鼠标事件
+                bottleBody.addEventListener('mousedown', onPressStart);
+                bottleBody.addEventListener('mouseup', onPressEnd);
+                bottleBody.addEventListener('mouseleave', onPressEnd);
+
+                // 触摸事件
+                bottleBody.addEventListener('touchstart', onPressStart, { passive: false });
+                bottleBody.addEventListener('touchend', onPressEnd);
+                bottleBody.addEventListener('touchcancel', onPressEnd);
+
+                // 按钮事件
+                btnShare.addEventListener('click', () => {
+                    alert(
+                        '📸 海报已生成！\n\n' +
+                        currentInspiration.poster + '\n' +
+                        currentInspiration.quote + '\n\n' +
+                        '（实际项目中此处触发截图保存或分享功能）\n\n' +
+                        '宝矿力水特 · 见证每一刻努力'
+                    );
+                });
+
+                btnRetry.addEventListener('click', () => {
+                    resetAll();
+                });
+
+                // 防止双击缩放
+                bottleBody.addEventListener('dblclick', (e) => e.preventDefault());
+
+                // ============ 启动 ============
+                updateWaterUI(100);
+                updateProgressDots(0);
+                updateStatusText(0);
+                gameLoop();
+
+                console.log('💧 宝矿力水特 | "解"压锁·灵感重启60秒 H5 已就绪');
+                console.log('  按住蓝色瓶身，注入补给，解锁你的灵感符号吧！');
+
+            })();
+    </script>
+</body>
+</html>
